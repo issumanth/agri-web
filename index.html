@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>AI Smart Farming</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+font-family:'Inter',sans-serif;
+background:#ECFDF5;
+cursor:none;
+overflow-x:hidden;
+}
+
+/* HERO */
+.hero{
+height:100vh;
+position:relative;
+overflow:hidden;
+}
+
+.hero video{
+position:absolute;
+width:100%;
+height:100%;
+object-fit:cover;
+filter:brightness(0.95) contrast(1.1);
+z-index:-2;
+}
+
+/* BLOBS */
+#heroBlob,#pageBlob{
+position:fixed;
+top:0;
+left:0;
+width:100vw;
+height:100vh;
+pointer-events:none;
+z-index:0;
+}
+#pageBlob{opacity:0;}
+
+/* 🌿 BLOB COLOR */
+.blobColor{
+fill:#22C55E;
+opacity:0.45;
+}
+
+/* 🧊 GLASS */
+.glass-card{
+width:80%;
+max-width:900px;
+margin:60px auto;
+padding:40px;
+border-radius:22px;
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(35px) saturate(200%);
+border:1px solid rgba(255,255,255,0.3);
+box-shadow:0 25px 80px rgba(0,0,0,0.18);
+position:relative;
+z-index:15;
+color:#064E3B;
+}
+
+/* HERO GLASS */
+.hero-text{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+padding:22px 55px;
+font-size:2.4rem;
+font-weight:600;
+background:rgba(255,255,255,0.06);
+backdrop-filter:blur(35px);
+border-radius:22px;
+border:1px solid rgba(255,255,255,0.3);
+color:white;
+z-index:20;
+text-align:center;
+}
+
+/* CURSOR */
+#cursor{
+position:fixed;
+width:14px;
+height:14px;
+background:#22C55E;
+border-radius:50%;
+z-index:12;
+pointer-events:none;
+transform:translate(-50%,-50%);
+box-shadow:0 0 10px rgba(34,197,94,0.8);
+}
+
+/* SECTION */
+.section{
+padding:120px 40px;
+position:relative;
+z-index:10;
+}
+
+/* INPUT */
+input,select{
+width:100%;
+padding:12px;
+margin:10px 0;
+border-radius:8px;
+border:1px solid rgba(0,0,0,0.1);
+}
+
+/* BUTTON */
+button{
+padding:12px 20px;
+background:#22C55E;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+/* INFO SYSTEM */
+.info-section{
+height: 10px;
+width: 90%;
+display: flex;
+flex-direction:column;
+gap:40px;
+}
+
+/* PANEL */
+.info-block{
+width:100%;
+padding:40px;
+
+border-radius:20px;
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(25px);
+
+border:1px solid rgba(255,255,255,0.3);
+
+margin-bottom:30px;
+line-height:1.7;
+color:#064E3B;
+}
+
+.info-block h2{
+margin-bottom:10px;
+}
+
+.info-block.visible{
+opacity:1;
+transform:translateY(0);
+}
+
+/* HEADER */
+.info-header{
+padding:25px 30px;
+cursor:pointer;
+font-size:1.5rem;
+font-weight:600;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+/* CONTENT */
+.info-content{
+max-height:0;
+overflow:hidden;
+transition:max-height 0.5s ease;
+padding:0 30px;
+}
+
+.info-block.open .info-content{
+max-height:500px;
+padding:20px 30px 30px;
+}
+
+.info-content-inner{
+max-height:350px;
+overflow-y:auto;
+padding-right:10px;
+}
+
+/* TEXT */
+.info-content p{
+line-height:1.8;
+margin:12px 0;
+}
+
+.info-content ul{
+padding-left:20px;
+}
+
+.info-content li{
+margin:6px 0;
+}
+.main-heading{
+text-align:center;
+padding:60px 40px;
+}
+
+.main-heading h1{
+font-size:2.2rem;
+margin-bottom:15px;
+font-weight:600;
+}
+
+.main-heading p{
+max-width:700px;
+margin:auto;
+font-size:1rem;
+line-height:1.8;
+}
+
+/* SCROLLBAR */
+.info-content-inner::-webkit-scrollbar{
+width:6px;
+}
+.info-content-inner::-webkit-scrollbar-thumb{
+background:#22C55E;
+border-radius:10px;
+}
+.result-box{
+margin-top:25px;
+padding:25px;
+border-radius:18px;
+
+background:rgba(255,255,255,0.12);
+backdrop-filter:blur(25px);
+
+border:1px solid rgba(0,0,0,0.05);
+
+animation:fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn{
+from{opacity:0;transform:translateY(20px);}
+to{opacity:1;transform:translateY(0);}
+}
+
+.result-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px;
+margin-top:15px;
+}
+
+.result-item{
+background:rgba(255,255,255,0.6);
+padding:12px;
+border-radius:10px;
+}
+
+.result-bar{
+height:6px;
+background:#E5E7EB;
+border-radius:10px;
+margin-top:6px;
+overflow:hidden;
+}
+
+.result-fill{
+height:100%;
+background:#22C55E;
+width:0%;
+transition:1s;
+}
+
+.hero-text{
+animation:fadeHero 1.2s ease forwards;
+opacity:0;
+transform:translate(-50%,-40%);
+}
+
+@keyframes fadeHero{
+to{
+opacity:1;
+transform:translate(-50%,-50%);
+}
+}
+
+.hero-text h1{
+font-size:2.6rem;
+margin-bottom:10px;
+letter-spacing:0.5px;
+}
+
+/* subtle glow pulse */
+.hero-text h1{
+animation:glow 3s ease-in-out infinite alternate;
+}
+
+@keyframes glow{
+from{
+text-shadow:0 0 10px rgba(255,255,255,0.2);
+}
+to{
+text-shadow:0 0 25px rgba(255,255,255,0.5);
+}
+}
+
+.hero-text p{
+font-size:1rem;
+opacity:0.85;
+}
+
+/* footer-like card inside info */
+
+.footer-like{
+margin-top:150px;          /* pushes it down */
+padding:60px;
+
+position:relative;
+left:50%;
+right:50%;
+margin-left:-50vw;
+margin-right:-50vw;
+width:100vw;
+
+
+/* greener glass */
+background:rgba(34,197,94,0.15);
+border:1px solid rgba(34,197,94,0.3);
+
+text-align:center;
+}
+.footer-like h2{
+font-size:2rem;   /* bigger heading */
+}
+
+.footer-like p{
+font-size:1.1rem;   /* bigger paragraph */
+line-height:1.8;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HERO -->
+<div class="hero">
+
+<video autoplay muted loop>
+<source src="assets/bgv.mp4">
+</video>
+
+<!-- HERO BLOB -->
+<svg id="heroBlob">
+<defs>
+<filter id="goo">
+<feGaussianBlur stdDeviation="35"/>
+<feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 50 -20"/>
+</filter>
+
+<mask id="heroMask">
+<rect width="100%" height="100%" fill="black"/>
+<g filter="url(#goo)">
+<circle id="h1" r="170" fill="white"/>
+<circle id="h2" r="130" fill="white"/>
+<circle id="h3" r="100" fill="white"/>
+</g>
+</mask>
+</defs>
+
+<foreignObject width="100%" height="100%" mask="url(#heroMask)">
+<video autoplay muted loop>
+<source src="assets/bgv2.mp4">
+</video>
+</foreignObject>
+</svg>
+
+<div class="hero-text">
+
+<h1 id="heroTitle">Artificial Intelligence in Modern Agriculture</h1>
+
+<p id="heroSubtitle">
+Empowering smarter farming through data-driven innovation
+</p>
+
+</div>
+</div>
+
+<!-- PAGE BLOB -->
+<svg id="pageBlob">
+<defs>
+<mask id="pageMask">
+<rect width="100%" height="100%" fill="black"/>
+<g filter="url(#goo)">
+<circle id="p1"/>
+<circle id="p2"/>
+<circle id="p3"/>
+</g>
+</mask>
+</defs>
+
+<g filter="url(#goo)">
+<circle id="pv1" class="blobColor"/>
+<circle id="pv2" class="blobColor"/>
+<circle id="pv3" class="blobColor"/>
+</g>
+</svg>
+
+<div id="cursor"></div>
+
+<!-- AI TOOL -->
+<section class="section">
+<div class="glass-card">
+
+<h2>AI Crop Prediction</h2>
+
+<select id="soil">
+<option value="">Soil Type</option>
+<option>Clay</option>
+<option>Sandy</option>
+<option>Loamy</option>
+</select>
+
+<input id="rain" placeholder="Rainfall (mm)">
+<input id="temp" placeholder="Temperature (°C)">
+<input id="ph" placeholder="Soil pH">
+<input id="budget" placeholder="Budget (₹)">
+<input id="size" placeholder="Farm Size (acres)">
+
+<select id="water">
+<option value="">Water Availability</option>
+<option>Low</option>
+<option>Medium</option>
+<option>High</option>
+</select>
+
+<select id="goal">
+<option value="">Goal</option>
+<option>High Profit</option>
+<option>Low Risk</option>
+<option>Balanced</option>
+</select>
+
+<button onclick="predict()">Predict</button>
+<div id="result"></div>
+
+</div>
+<!-- ONLY SHOWING INFO SECTION (REPLACE YOUR CURRENT ONE) -->
+<div class="info-block main-heading">
+
+<h1>Artificial Intelligence in Modern Agriculture</h1>
+
+<p>
+Artificial Intelligence is transforming modern agriculture by enabling data-driven
+decision making, improving productivity, reducing risks, and ensuring sustainable farming practices.
+</p>
+
+</div>
+<section class="info-section">
+
+<!-- 1 -->
+<div class="info-block">
+
+<h2>🌾 Crop Prediction</h2>
+
+<p><b>What is Crop Prediction?</b></p>
+<p>
+AI-based crop prediction uses machine learning algorithms to analyze historical data,
+weather conditions, soil health, and market demand to recommend the most suitable crops.
+</p>
+
+<p><b>How it works:</b></p>
+<ul>
+<li>Analyzes rainfall patterns and temperature trends</li>
+<li>Studies soil nutrients and pH levels</li>
+<li>Uses past crop yield data</li>
+<li>Matches with current market demand</li>
+</ul>
+
+<p><b>Benefits:</b></p>
+<ul>
+<li>Higher yield and productivity</li>
+<li>Better decision-making for farmers</li>
+<li>Reduced crop failure risk</li>
+<li>Improved profitability</li>
+</ul>
+
+<p>
+With AI, farmers no longer rely only on traditional knowledge — they can make
+data-driven decisions for maximum efficiency.
+</p>
+
+</div>
+
+<!-- 2 -->
+<div class="info-block">
+
+<h2>💧 Smart Irrigation</h2>
+
+<p><b>What is Smart Irrigation?</b></p>
+<p>
+Smart irrigation uses AI and IoT sensors to monitor soil moisture, weather,
+and crop conditions to deliver the exact amount of water needed.
+</p>
+
+<p><b>How it works:</b></p>
+<ul>
+<li>Real-time soil moisture monitoring</li>
+<li>Weather-based irrigation scheduling</li>
+<li>Automatic water control systems</li>
+</ul>
+
+<p><b>Benefits:</b></p>
+<ul>
+<li>Reduces water wastage</li>
+<li>Improves crop growth</li>
+<li>Lower operational cost</li>
+<li>Supports sustainable farming</li>
+</ul>
+
+<p>
+This is especially useful in drought-prone areas where water conservation is critical.
+</p>
+
+</div>
+
+<!-- 3 -->
+<div class="info-block">
+
+<h2>🧪 Soil Analysis</h2>
+
+<p><b>What is Soil Analysis?</b></p>
+<p>
+AI analyzes soil composition including nutrients, pH level, and organic matter
+to provide recommendations for fertilizers and crop selection.
+</p>
+
+<p><b>Key Insights:</b></p>
+<ul>
+<li>Nitrogen, phosphorus, potassium levels</li>
+<li>Soil pH balance</li>
+<li>Organic content</li>
+</ul>
+
+<p><b>Benefits:</b></p>
+<ul>
+<li>Better fertilizer usage</li>
+<li>Improved soil health</li>
+<li>Higher crop quality</li>
+<li>Long-term sustainability</li>
+</ul>
+
+</div>
+
+<!-- 4 -->
+<div class="info-block">
+
+<h2>⚠️ Risk Detection</h2>
+
+<p><b>What is Risk Detection?</b></p>
+<p>
+AI detects risks such as pests, diseases, and extreme weather conditions
+before they damage crops.
+</p>
+
+<p><b>How it works:</b></p>
+<ul>
+<li>Satellite and sensor data monitoring</li>
+<li>Pattern recognition using AI</li>
+<li>Predictive alerts</li>
+</ul>
+
+<p><b>Benefits:</b></p>
+<ul>
+<li>Prevents crop loss</li>
+<li>Early warning system</li>
+<li>Reduces financial damage</li>
+</ul>
+
+<p>
+Farmers receive alerts early and can take preventive action.
+</p>
+
+</div>
+
+<div class="info-block footer-like">
+
+
+<h2>Artificial Intelligence in Modern Agriculture</h2>
+
+<p>
+Transforming agriculture through intelligent systems, data-driven decisions,
+and sustainable innovation to improve productivity and reduce risk.
+</p>
+
+<p style="opacity:0.7;">
+Precision · Efficiency · Sustainability
+</p>
+
+</div>
+
+</section>
+
+
+
+<script>
+
+/* CURSOR */
+let mouseX=innerWidth/2, mouseY=innerHeight/2;
+let cursorX=mouseX, cursorY=mouseY;
+
+document.addEventListener("mousemove",e=>{
+mouseX=e.clientX;
+mouseY=e.clientY;
+});
+
+function updateCursor(){
+cursorX+=(mouseX-cursorX)*0.2;
+cursorY+=(mouseY-cursorY)*0.2;
+cursor.style.left=cursorX+"px";
+cursor.style.top=cursorY+"px";
+requestAnimationFrame(updateCursor);
+}
+updateCursor();
+
+/* AI */
+function predict(){
+
+let goal = document.getElementById("goal").value;
+let resultBox = document.getElementById("result");
+
+/* SAFETY CHECK */
+if(goal === ""){
+resultBox.innerHTML = "⚠️ Please select a goal first";
+return;
+}
+
+/* LOGIC */
+let output = "";
+
+if(goal === "High Profit"){
+output = `
+🌾 <b>Recommended Crop:</b> Rice <br>
+💰 <b>Profit:</b> Very High <br>
+⚠️ <b>Risk:</b> Medium <br><br>
+Reason: Suitable for high yield and strong market demand.
+`;
+}
+else if(goal === "Low Risk"){
+output = `
+🌱 <b>Recommended Crop:</b> Wheat <br>
+💰 <b>Profit:</b> Stable <br>
+✅ <b>Risk:</b> Low <br><br>
+Reason: Reliable crop with consistent output.
+`;
+}
+else{
+output = `
+🥦 <b>Recommended Crop:</b> Mixed Crops <br>
+💰 <b>Profit:</b> Balanced <br>
+⚠️ <b>Risk:</b> Medium <br><br>
+Reason: Diversification reduces risk.
+`;
+}
+
+/* DISPLAY */
+resultBox.innerHTML = output;
+}
+
+/* INFO TOGGLE */
+document.querySelectorAll(".info-header").forEach(header=>{
+header.addEventListener("click",()=>{
+let parent=header.parentElement;
+parent.classList.toggle("open");
+
+let icon=header.querySelector("span");
+icon.innerText=parent.classList.contains("open")?"−":"+";
+});
+});
+
+/* SCROLL REVEAL */
+const observer=new IntersectionObserver(entries=>{
+entries.forEach(e=>{
+if(e.isIntersecting){
+e.target.classList.add("visible");
+}
+});
+},{threshold:0.2});
+
+document.querySelectorAll(".info-block").forEach(el=>{
+observer.observe(el);
+});
+
+/* BLOB */
+const heroCircles=[h1,h2,h3];
+const visualCircles=[pv1,pv2,pv3];
+
+let target=0,smooth=0;
+
+window.addEventListener("scroll",()=>{
+target=Math.min(scrollY/(innerHeight*0.8),1);
+});
+
+let points=heroCircles.map(()=>({x:mouseX,y:mouseY,vx:0,vy:0}));
+
+function animate(){
+
+smooth+=(target-smooth)*0.04;
+
+let t=Date.now()*0.001;
+
+points.forEach((p,i)=>{
+
+let mass=1+i*0.7;
+
+p.vx+=(mouseX-p.x)*0.015/mass;
+p.vy+=(mouseY-p.y)*0.015/mass;
+
+p.vx*=0.86;
+p.vy*=0.86;
+
+p.x+=p.vx;
+p.y+=p.vy;
+
+p.x+=Math.sin(t*(1.2+i*0.3)+i)*10;
+p.y+=Math.cos(t*(1.4+i*0.25)+i)*10;
+
+let depth=i*14;
+
+heroCircles[i].setAttribute("cx",p.x+depth);
+heroCircles[i].setAttribute("cy",p.y+depth);
+
+visualCircles[i].setAttribute("cx",p.x+depth);
+visualCircles[i].setAttribute("cy",p.y+depth);
+
+let base=[180,140,110][i];
+
+heroCircles[i].setAttribute("r",base*(1-smooth));
+visualCircles[i].setAttribute("r",base*smooth);
+
+});
+
+pageBlob.style.opacity=smooth;
+
+requestAnimationFrame(animate);
+}
+
+animate();
+
+</script>
+
+<section style="margin-top:100px; padding:80px 40px;">
+
+<div style="
+max-width:1100px;
+margin:auto;
+padding:50px;
+border-radius:20px;
+
+background:rgba(34,197,94,0.1);
+border:1px solid rgba(34,197,94,0.2);
+
+text-align:center;
+color:#064E3B;
+">
+
+<h2>Artificial Intelligence in Modern Agriculture</h2>
+
+<p style="margin-top:10px;">
+Transforming agriculture through intelligent systems, data-driven decisions,
+and sustainable innovation to improve productivity and reduce risk.
+</p>
+
+<p style="margin-top:10px; opacity:0.7;">
+Precision · Efficiency · Sustainability
+</p>
+
+<hr style="margin:25px auto; width:60px; border:1px solid #22C55E;">
+
+<p style="font-size:0.8rem; opacity:0.6;">
+© 2026 AI Smart Farming. All rights reserved.
+</p>
+
+</div>
+
+</section>
+</body>
+
+</body>
+
+
+
+</html>
